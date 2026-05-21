@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="id" class="h-full w-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nahl Wisdom Challenge</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: #062b24;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      position: relative;
+      color: #fffaf0;
+      background:
+        radial-gradient(circle at 16% 12%, rgba(0, 229, 255, 0.18), transparent 27%),
+        radial-gradient(circle at 88% 16%, rgba(212, 175, 55, 0.18), transparent 30%),
+        radial-gradient(circle at 52% 88%, rgba(16, 185, 129, 0.18), transparent 30%),
+        linear-gradient(135deg, #031a17 0%, #062b24 46%, #092f2a 100%);
+    }
+
+    .geometric-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.2;
+      background-image:
+        linear-gradient(30deg, rgba(212,175,55,.18) 12%, transparent 12.5%, transparent 87%, rgba(212,175,55,.18) 87.5%, rgba(212,175,55,.18)),
+        linear-gradient(150deg, rgba(212,175,55,.18) 12%, transparent 12.5%, transparent 87%, rgba(212,175,55,.18) 87.5%, rgba(212,175,55,.18)),
+        linear-gradient(30deg, rgba(0,229,255,.12) 12%, transparent 12.5%, transparent 87%, rgba(0,229,255,.12) 87.5%, rgba(0,229,255,.12)),
+        linear-gradient(150deg, rgba(0,229,255,.12) 12%, transparent 12.5%, transparent 87%, rgba(0,229,255,.12) 87.5%, rgba(0,229,255,.12));
+      background-size: 86px 150px;
+      background-position: 0 0, 0 0, 43px 75px, 43px 75px;
+      mask-image: radial-gradient(circle at center, black, transparent 78%);
+    }
+
+    .particle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #00e5ff;
+      box-shadow: 0 0 18px #00e5ff;
+      opacity: .55;
+      animation: floatParticle 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatParticle {
+      0%, 100% { transform: translate(0%, 0%) scale(1); opacity: .25; }
+      45% { transform: translate(180%, -260%) scale(1.6); opacity: .8; }
+      70% { transform: translate(-120%, -420%) scale(.8); opacity: .45; }
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 250, 240, 0.12), rgba(255, 250, 240, 0.045));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow:
+        0 24px 80px rgba(0,0,0,.32),
+        inset 0 1px 0 rgba(255,255,255,.15),
+        0 0 38px rgba(0, 229, 255, .08);
+      backdrop-filter: blur(18px);
+    }
+
+    .gold-glow {
+      color: #d4af37;
+      text-shadow: 0 0 14px rgba(212,175,55,.65), 0 0 42px rgba(212,175,55,.22);
+    }
+
+    .neon-glow {
+      box-shadow: 0 0 18px rgba(0,229,255,.35), 0 0 42px rgba(0,229,255,.16);
+    }
+
+    .btn-glow {
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+
+    .btn-glow::before {
+      content: "";
+      position: absolute;
+      inset: -80%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+      transform: translateX(-70%) rotate(18deg);
+      transition: transform .65s ease;
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 24px rgba(0,229,255,.42), 0 14px 34px rgba(0,0,0,.28);
+    }
+
+    .btn-glow:hover::before {
+      transform: translateX(70%) rotate(18deg);
+    }
+
+    .floating-icon {
+      animation: iconPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px rgba(212,175,55,.4)); }
+      50% { transform: translateY(-8px) scale(1.06); filter: drop-shadow(0 0 18px rgba(0,229,255,.65)); }
+    }
+
+    .connector {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,229,255,.9), rgba(212,175,55,.85), transparent);
+      transform-origin: left center;
+      opacity: .75;
+      animation: shimmer 2.2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: .35; filter: blur(.2px); }
+      50% { opacity: 1; filter: blur(0); }
+    }
+
+    .draggable {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .draggable:active {
+      cursor: grabbing;
+    }
+
+    .drop-zone {
+      transition: all .25s ease;
+    }
+
+    .drop-zone.drag-over {
+      border-color: #00e5ff;
+      box-shadow: 0 0 24px rgba(0,229,255,.28);
+      transform: scale(1.02);
+    }
+
+    .wisdom-tile {
+      transition: all .25s ease;
+    }
+
+    .wisdom-tile:hover {
+      transform: translateY(-4px) rotate(.5deg);
+      border-color: rgba(212,175,55,.62);
+    }
+
+    .fade-up {
+      animation: fadeUp .9s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(26px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge-earned {
+      background: linear-gradient(135deg, rgba(212,175,55,.34), rgba(0,229,255,.16));
+      border-color: rgba(212,175,55,.72);
+      box-shadow: 0 0 24px rgba(212,175,55,.22);
+    }
+
+    .arabic-text {
+      font-family: "Amiri", serif;
+      direction: rtl;
+      line-height: 1.9;
+    }
+
+    .focus-ring:focus-visible {
+      outline: 3px solid #00e5ff;
+      outline-offset: 4px;
+    }
+
+    .toast {
+      transform: translateY(-140%);
+      opacity: 0;
+      transition: all .35s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full">
+  <div id="appShell" class="app-shell">
+   <div class="geometric-bg"></div><span class="particle" style="left:8%; top:72%; animation-delay:0s;"></span> <span class="particle" style="left:18%; top:38%; animation-delay:1.2s;"></span> <span class="particle" style="left:82%; top:76%; animation-delay:2.1s;"></span> <span class="particle" style="left:70%; top:34%; animation-delay:.6s;"></span> <span class="particle" style="left:46%; top:90%; animation-delay:3s;"></span> <span class="particle" style="left:92%; top:48%; animation-delay:1.6s;"></span>
+   <div id="toast" class="toast fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl glass-card text-sm font-semibold">
+    Pesan
+   </div>
+   <header class="relative z-10 px-5 md:px-10 pt-8 md:pt-12">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex flex-col lg:flex-row gap-8 items-stretch">
+      <section class="glass-card rounded-[2rem] p-6 md:p-9 flex-1 fade-up">
+       <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-[#d4af37]/15 border border-[#d4af37]/35 flex items-center justify-center neon-glow"><i data-lucide="sparkles" class="w-5 h-5 text-[#d4af37]"></i>
+        </div>
+        <div>
+         <p class="text-[#00e5ff] text-xs uppercase tracking-[0.35em] font-bold">QS al-Naḥl [16]:78</p>
+         <h1 id="mainTitle" class="text-3xl md:text-5xl font-extrabold tracking-tight mt-1">Nahl Wisdom Challenge</h1>
+        </div>
+       </div>
+       <p id="arabicVerse" class="arabic-text gold-glow text-3xl md:text-5xl font-bold mb-6">وَاللّٰهُ اَخْرَجَكُمْ مِّنْۢ بُطُوْنِ اُمَّهٰتِكُمْ لَا تَعْلَمُوْنَ شَيْـًٔاۙ وَّجَعَلَ لَكُمُ السَّمْعَ وَالْاَبْصَارَ وَالْاَفْـِٕدَةَ ۙ لَعَلَّكُمْ تَشْكُرُوْنَ</p>
+       <div class="rounded-3xl border border-[#fffaf0]/15 bg-[#fffaf0]/8 p-5">
+        <p id="translationText" class="text-[#fffaf0]/88 text-base md:text-lg leading-relaxed">Allah mengeluarkan kamu dari perut ibumu dalam keadaan tidak mengetahui apa pun. Lalu Dia memberimu pendengaran, penglihatan, dan hati agar kamu belajar, memahami, dan bersyukur.</p>
+       </div>
+      </section>
+      <aside class="glass-card rounded-[2rem] p-6 md:p-8 lg:w-[360px] fade-up" style="animation-delay:.15s;">
+       <div class="flex items-center justify-between mb-5">
+        <h2 class="text-xl font-bold">Level Berpikir</h2><span id="scorePill" class="px-3 py-1 rounded-full bg-[#00e5ff]/12 text-[#00e5ff] text-sm font-bold border border-[#00e5ff]/30">Skor 0</span>
+       </div>
+       <div class="space-y-5">
+        <div>
+         <div class="flex justify-between text-sm mb-2"><span id="levelLabel" class="font-bold text-[#d4af37]">Critical Thinker</span> <span id="progressPercent">0%</span>
+         </div>
+         <div class="h-4 rounded-full bg-black/25 border border-white/10 overflow-hidden">
+          <div id="progressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#00e5ff] via-[#10b981] to-[#d4af37] transition-all duration-700"></div>
+         </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+         <div id="badgeMind" class="rounded-2xl border border-white/15 p-3 text-center bg-white/5"><i data-lucide="brain" class="w-6 h-6 mx-auto mb-2 text-[#00e5ff]"></i>
+          <p class="text-xs font-bold">Mind Explorer</p>
+         </div>
+         <div id="badgeAyat" class="rounded-2xl border border-white/15 p-3 text-center bg-white/5"><i data-lucide="book-open" class="w-6 h-6 mx-auto mb-2 text-[#d4af37]"></i>
+          <p class="text-xs font-bold">Ayat Analyzer</p>
+         </div>
+         <div id="badgeReflection" class="rounded-2xl border border-white/15 p-3 text-center bg-white/5"><i data-lucide="heart" class="w-6 h-6 mx-auto mb-2 text-[#10b981]"></i>
+          <p class="text-xs font-bold">Reflection Master</p>
+         </div>
+        </div>
+        <div class="rounded-3xl bg-black/20 border border-[#d4af37]/25 p-4">
+         <div class="flex items-center justify-between"><span class="text-sm text-white/70">Timer Challenge</span> <span id="timerText" class="text-2xl font-extrabold text-[#00e5ff]">60</span>
+         </div>
+         <p id="timerStatus" class="text-xs text-white/60 mt-2">Tekan mulai untuk mengaktifkan fokus berpikir kritis.</p>
+        </div>
+       </div>
+      </aside>
+     </div>
+    </div>
+   </header>
+   <main class="relative z-10 px-5 md:px-10 py-8 md:py-12">
+    <div class="max-w-7xl mx-auto">
+     <section class="glass-card rounded-[2.2rem] p-5 md:p-8 fade-up" style="animation-delay:.25s;">
+      <div class="flex flex-col xl:flex-row gap-8">
+       <div class="xl:w-[42%]">
+        <p class="text-[#00e5ff] text-xs uppercase tracking-[0.35em] font-bold mb-2">AI Learning Lab</p>
+        <h2 id="arenaTitle" class="text-3xl md:text-4xl font-extrabold mb-3">Challenge Arena</h2>
+        <p id="arenaSubtitle" class="text-white/72 leading-relaxed mb-6">Jelajahi pendengaran, penglihatan, dan hati sebagai pintu ilmu. Selesaikan misi, temukan hikmah, dan naikkan level syukurmu.</p>
+        <div class="grid grid-cols-2 gap-3 mb-6"><button id="startBtn" class="focus-ring btn-glow rounded-2xl px-4 py-4 bg-[#d4af37] text-[#062b24] font-extrabold"> Mulai Challenge </button> <button id="answerNowBtn" class="focus-ring btn-glow rounded-2xl px-4 py-4 bg-[#00e5ff] text-[#062b24] font-extrabold"> Jawab Sekarang </button> <button id="scoreBtn" class="focus-ring btn-glow rounded-2xl px-4 py-4 bg-white/10 border border-white/20 font-extrabold"> Lihat Skor </button> <button id="reflectBtn" class="focus-ring btn-glow rounded-2xl px-4 py-4 bg-[#10b981]/25 border border-[#10b981]/45 font-extrabold"> Refleksi Hikmah </button>
+        </div>
+        <div id="statusPanel" class="rounded-3xl border border-[#00e5ff]/24 bg-[#00e5ff]/8 p-4 text-sm text-white/80">
+         Siap memulai. Pilih “Mulai Challenge” untuk membuka seluruh misi.
+        </div>
+       </div>
+       <div class="xl:flex-1">
+        <div class="relative rounded-[2rem] min-h-[420px] bg-black/20 border border-white/10 overflow-hidden p-5 md:p-8">
+         <div class="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_center,rgba(0,229,255,.18),transparent_35%),radial-gradient(circle_at_60%_40%,rgba(212,175,55,.18),transparent_24%)]"></div>
+         <div class="relative h-full min-h-[380px] flex items-center justify-center">
+          <div class="connector w-[30%] left-[18%] top-[48%]"></div>
+          <div class="connector w-[28%] right-[18%] top-[48%]"></div>
+          <div class="connector w-[24%] left-[38%] top-[30%] rotate-[54deg]"></div>
+          <div class="connector w-[24%] left-[38%] bottom-[30%] -rotate-[54deg]"></div>
+          <div class="absolute top-6 left-6 floating-icon rounded-3xl w-20 h-20 bg-[#00e5ff]/12 border border-[#00e5ff]/35 flex items-center justify-center"><i data-lucide="ear" class="w-9 h-9 text-[#00e5ff]"></i>
+          </div>
+          <div class="absolute top-6 right-6 floating-icon rounded-3xl w-20 h-20 bg-[#d4af37]/12 border border-[#d4af37]/35 flex items-center justify-center" style="animation-delay:.35s;"><i data-lucide="eye" class="w-9 h-9 text-[#d4af37]"></i>
+          </div>
+          <div class="absolute bottom-6 left-6 floating-icon rounded-3xl w-20 h-20 bg-[#10b981]/14 border border-[#10b981]/35 flex items-center justify-center" style="animation-delay:.7s;"><i data-lucide="heart-pulse" class="w-9 h-9 text-[#10b981]"></i>
+          </div>
+          <div class="absolute bottom-6 right-6 floating-icon rounded-3xl w-20 h-20 bg-white/10 border border-white/25 flex items-center justify-center" style="animation-delay:1s;"><i data-lucide="lightbulb" class="w-9 h-9 text-[#fffaf0]"></i>
+          </div>
+          <div class="relative w-56 h-56 rounded-full bg-gradient-to-br from-[#00e5ff]/20 via-[#10b981]/18 to-[#d4af37]/18 border border-[#d4af37]/35 flex items-center justify-center neon-glow">
+           <div class="absolute inset-5 rounded-full border border-[#00e5ff]/25 animate-pulse"></div>
+           <div class="absolute inset-10 rounded-full border border-[#d4af37]/25"></div><i data-lucide="brain-circuit" class="w-24 h-24 text-[#fffaf0] drop-shadow-[0_0_18px_rgba(0,229,255,.6)]"></i>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section class="grid lg:grid-cols-2 gap-6 mt-8">
+      <article class="glass-card rounded-[2rem] p-5 md:p-7 fade-up" style="animation-delay:.35s;">
+       <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+         <h2 class="text-2xl font-extrabold">Quiz Makna Ayat</h2>
+         <p class="text-white/65 text-sm">Pilih jawaban paling tepat.</p>
+        </div><i data-lucide="circle-help" class="w-8 h-8 text-[#00e5ff]"></i>
+       </div>
+       <form id="quizForm" class="space-y-4">
+        <fieldset class="space-y-3"><legend class="font-bold mb-3">Apa pesan utama QS al-Naḥl ayat 78?</legend> <label class="flex gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 cursor-pointer hover:border-[#00e5ff]/60 transition"> <input class="mt-1 accent-[#00e5ff]" type="radio" name="quiz" value="a"> <span>Manusia perlu menggunakan pendengaran, penglihatan, dan hati untuk belajar serta bersyukur.</span> </label> <label class="flex gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 cursor-pointer hover:border-[#00e5ff]/60 transition"> <input class="mt-1 accent-[#00e5ff]" type="radio" name="quiz" value="b"> <span>Manusia sudah mengetahui semua ilmu sejak lahir.</span> </label> <label class="flex gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 cursor-pointer hover:border-[#00e5ff]/60 transition"> <input class="mt-1 accent-[#00e5ff]" type="radio" name="quiz" value="c"> <span>Ilmu hanya cukup dengan melihat tanpa merenung.</span> </label>
+        </fieldset><button type="submit" class="focus-ring btn-glow w-full rounded-2xl px-5 py-4 bg-[#00e5ff] text-[#062b24] font-extrabold">Jawab Sekarang</button>
+       </form>
+      </article>
+      <article class="glass-card rounded-[2rem] p-5 md:p-7 fade-up" style="animation-delay:.45s;">
+       <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+         <h2 class="text-2xl font-extrabold">Cocokkan Fungsi Indera</h2>
+         <p class="text-white/65 text-sm">Seret kartu ke tempat yang sesuai.</p>
+        </div><i data-lucide="move" class="w-8 h-8 text-[#d4af37]"></i>
+       </div>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div class="space-y-3">
+         <div draggable="true" data-match="hearing" class="draggable rounded-2xl border border-[#00e5ff]/30 bg-[#00e5ff]/10 p-4 font-bold">
+          Mendengar nasihat dan ilmu
+         </div>
+         <div draggable="true" data-match="sight" class="draggable rounded-2xl border border-[#d4af37]/30 bg-[#d4af37]/10 p-4 font-bold">
+          Mengamati tanda kebesaran Allah
+         </div>
+         <div draggable="true" data-match="heart" class="draggable rounded-2xl border border-[#10b981]/30 bg-[#10b981]/10 p-4 font-bold">
+          Merenung dan memilih kebaikan
+         </div>
+        </div>
+        <div class="space-y-3">
+         <div data-zone="hearing" class="drop-zone min-h-[68px] rounded-2xl border border-dashed border-white/25 bg-white/5 p-4"><span class="font-bold text-[#00e5ff]">Pendengaran</span>
+         </div>
+         <div data-zone="sight" class="drop-zone min-h-[68px] rounded-2xl border border-dashed border-white/25 bg-white/5 p-4"><span class="font-bold text-[#d4af37]">Penglihatan</span>
+         </div>
+         <div data-zone="heart" class="drop-zone min-h-[68px] rounded-2xl border border-dashed border-white/25 bg-white/5 p-4"><span class="font-bold text-[#10b981]">Hati</span>
+         </div>
+        </div>
+       </div>
+      </article>
+     </section>
+     <section class="grid lg:grid-cols-3 gap-6 mt-8">
+      <article class="glass-card rounded-[2rem] p-5 md:p-7 fade-up" style="animation-delay:.55s;">
+       <h2 class="text-2xl font-extrabold mb-2">Puzzle Refleksi Syukur</h2>
+       <p class="text-white/65 text-sm mb-5">Susun tiga langkah refleksi.</p>
+       <div id="puzzleList" class="space-y-3"><button data-order="2" class="puzzle-item focus-ring w-full text-left rounded-2xl bg-white/7 border border-white/15 p-4 hover:border-[#d4af37]/60 transition">Menggunakan nikmat untuk mencari ilmu.</button> <button data-order="1" class="puzzle-item focus-ring w-full text-left rounded-2xl bg-white/7 border border-white/15 p-4 hover:border-[#d4af37]/60 transition">Menyadari bahwa ilmu adalah pemberian Allah.</button> <button data-order="3" class="puzzle-item focus-ring w-full text-left rounded-2xl bg-white/7 border border-white/15 p-4 hover:border-[#d4af37]/60 transition">Mengucapkan syukur dan beramal baik.</button>
+       </div><button id="checkPuzzleBtn" class="focus-ring btn-glow mt-5 w-full rounded-2xl px-5 py-4 bg-[#d4af37] text-[#062b24] font-extrabold">Periksa Puzzle</button>
+      </article>
+      <article class="glass-card rounded-[2rem] p-5 md:p-7 fade-up" style="animation-delay:.65s;">
+       <h2 class="text-2xl font-extrabold mb-2">Find the Wisdom</h2>
+       <p class="text-white/65 text-sm mb-5">Temukan kartu hikmah yang benar.</p>
+       <div class="grid grid-cols-2 gap-3"><button class="wisdom-tile focus-ring rounded-2xl border border-white/15 bg-white/7 p-4 min-h-[92px]" data-wisdom="false">Ilmu cukup dihafal saja</button> <button class="wisdom-tile focus-ring rounded-2xl border border-white/15 bg-white/7 p-4 min-h-[92px]" data-wisdom="true">Indera dan hati adalah jalan syukur</button> <button class="wisdom-tile focus-ring rounded-2xl border border-white/15 bg-white/7 p-4 min-h-[92px]" data-wisdom="false">Melihat tanpa berpikir</button> <button class="wisdom-tile focus-ring rounded-2xl border border-white/15 bg-white/7 p-4 min-h-[92px]" data-wisdom="false">Mendengar tanpa mengambil pelajaran</button>
+       </div>
+      </article>
+      <article class="glass-card rounded-[2rem] p-5 md:p-7 fade-up" style="animation-delay:.75s;">
+       <h2 class="text-2xl font-extrabold mb-2">Misi Refleksi</h2>
+       <p class="text-white/65 text-sm mb-5">Tulis jawaban singkat untuk menguatkan makna ayat.</p>
+       <form id="reflectionForm" class="space-y-4"><label for="reflectionInput" id="reflectionQuestion" class="block font-bold"> Bagaimana cara menggunakan pendengaran, penglihatan, dan hati untuk mencari ilmu dan bersyukur kepada Allah? </label> <textarea id="reflectionInput" rows="5" class="focus-ring w-full rounded-2xl bg-white/10 border border-white/15 p-4 text-white placeholder:text-white/45 resize-none" placeholder="Tulis refleksimu di sini..."></textarea> <button type="submit" class="focus-ring btn-glow w-full rounded-2xl px-5 py-4 bg-[#10b981] text-[#062b24] font-extrabold">Refleksi Hikmah</button>
+       </form>
+      </article>
+     </section>
+     <footer class="relative z-10 mt-8 pb-10">
+      <section class="glass-card rounded-[2rem] p-5 md:p-7 text-center">
+       <p class="text-[#d4af37] font-bold mb-2">Panel Refleksi Spiritual</p>
+       <h2 id="footerReflection" class="text-xl md:text-3xl font-extrabold leading-snug">Bagaimana cara menggunakan pendengaran, penglihatan, dan hati untuk mencari ilmu dan bersyukur kepada Allah?</h2>
+       <p class="text-white/60 mt-4 max-w-3xl mx-auto">Gunakan telinga untuk menyimak kebenaran, mata untuk membaca tanda-tanda-Nya, dan hati untuk menimbang ilmu dengan iman.</p>
+      </section>
+     </footer>
+    </div>
+   </main>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#062b24",
+      surface_color: "#fffaf0",
+      text_color: "#fffaf0",
+      primary_action_color: "#d4af37",
+      secondary_action_color: "#00e5ff",
+      font_family: "Plus Jakarta Sans",
+      font_size: 16,
+      main_title: "Nahl Wisdom Challenge",
+      arabic_verse: "وَاللّٰهُ اَخْرَجَكُمْ مِّنْۢ بُطُوْنِ اُمَّهٰتِكُمْ لَا تَعْلَمُوْنَ شَيْـًٔاۙ وَّجَعَلَ لَكُمُ السَّمْعَ وَالْاَبْصَارَ وَالْاَفْـِٕدَةَ ۙ لَعَلَّكُمْ تَشْكُرُوْنَ",
+      translation_text: "Allah mengeluarkan kamu dari perut ibumu dalam keadaan tidak mengetahui apa pun. Lalu Dia memberimu pendengaran, penglihatan, dan hati agar kamu belajar, memahami, dan bersyukur.",
+      arena_title: "Challenge Arena",
+      arena_subtitle: "Jelajahi pendengaran, penglihatan, dan hati sebagai pintu ilmu. Selesaikan misi, temukan hikmah, dan naikkan level syukurmu.",
+      reflection_question: "Bagaimana cara menggunakan pendengaran, penglihatan, dan hati untuk mencari ilmu dan bersyukur kepada Allah?",
+      start_button: "Mulai Challenge",
+      answer_button: "Jawab Sekarang",
+      score_button: "Lihat Skor",
+      reflection_button: "Refleksi Hikmah"
+    };
+
+    let score = 0;
+    let timer = 60;
+    let timerInterval = null;
+    let puzzleClicks = [];
+
+    const appShell = document.getElementById("appShell");
+    const toast = document.getElementById("toast");
+    const scorePill = document.getElementById("scorePill");
+    const progressBar = document.getElementById("progressBar");
+    const progressPercent = document.getElementById("progressPercent");
+    const levelLabel = document.getElementById("levelLabel");
+    const timerText = document.getElementById("timerText");
+    const timerStatus = document.getElementById("timerStatus");
+    const statusPanel = document.getElementById("statusPanel");
+
+    function getConfigValue(config, key) {
+      return config[key] || defaultConfig[key];
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function addScore(points, message) {
+      score = Math.min(100, score + points);
+      updateProgress();
+      showToast(message);
+    }
+
+    function updateProgress() {
+      scorePill.textContent = `Skor ${score}`;
+      progressBar.style.width = `${score}%`;
+      progressPercent.textContent = `${score}%`;
+
+      if (score < 35) {
+        levelLabel.textContent = "Critical Thinker";
+      } else if (score < 70) {
+        levelLabel.textContent = "Deep Reflector";
+      } else {
+        levelLabel.textContent = "Wisdom Explorer";
+      }
+
+      document.getElementById("badgeMind").classList.toggle("badge-earned", score >= 20);
+      document.getElementById("badgeAyat").classList.toggle("badge-earned", score >= 50);
+      document.getElementById("badgeReflection").classList.toggle("badge-earned", score >= 80);
+    }
+
+    function startChallenge() {
+      if (timerInterval) clearInterval(timerInterval);
+      timer = 60;
+      timerText.textContent = timer;
+      timerStatus.textContent = "Timer aktif. Fokuskan pendengaran, penglihatan, dan hati.";
+      statusPanel.textContent = "Challenge dimulai. Selesaikan quiz, cocokkan indera, temukan hikmah, dan tulis refleksi.";
+      timerInterval = setInterval(() => {
+        timer -= 1;
+        timerText.textContent = timer;
+        if (timer <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerStatus.textContent = "Waktu selesai. Kamu tetap bisa melanjutkan refleksi.";
+          showToast("Timer selesai. Lanjutkan dengan tenang!");
+        }
+      }, 1000);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      startChallenge();
+      addScore(5, "Challenge dimulai! +5 skor fokus.");
+    });
+
+    document.getElementById("answerNowBtn").addEventListener("click", () => {
+      document.getElementById("quizForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      statusPanel.textContent = "Pilih jawaban quiz yang paling menggambarkan makna ayat.";
+    });
+
+    document.getElementById("scoreBtn").addEventListener("click", () => {
+      const badgeText = score >= 80 ? "Reflection Master" : score >= 50 ? "Ayat Analyzer" : score >= 20 ? "Mind Explorer" : "Calon Explorer";
+      statusPanel.textContent = `Skormu ${score}. Level saat ini: ${levelLabel.textContent}. Badge: ${badgeText}.`;
+      showToast(`Skor kamu saat ini: ${score}`);
+    });
+
+    document.getElementById("reflectBtn").addEventListener("click", () => {
+      document.getElementById("reflectionInput").focus();
+      document.getElementById("reflectionForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      statusPanel.textContent = "Tulis refleksi singkat tentang cara memakai nikmat Allah untuk mencari ilmu.";
+    });
+
+    document.getElementById("quizForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const selected = document.querySelector('input[name="quiz"]:checked');
+      if (!selected) {
+        showToast("Pilih satu jawaban dulu.");
+        return;
+      }
+      if (selected.value === "a") {
+        addScore(20, "Benar! Kamu memahami inti ayat. +20");
+        statusPanel.textContent = "Quiz benar: pendengaran, penglihatan, dan hati adalah amanah untuk ilmu dan syukur.";
+      } else {
+        showToast("Belum tepat. Coba lihat lagi pesan utama ayat.");
+        statusPanel.textContent = "Petunjuk: ayat menekankan manusia lahir tanpa ilmu, lalu Allah memberi sarana belajar.";
+      }
+    });
+
+    let draggedElement = null;
+
+    document.querySelectorAll(".draggable").forEach(item => {
+      item.addEventListener("dragstart", () => {
+        draggedElement = item;
+      });
+    });
+
+    document.querySelectorAll(".drop-zone").forEach(zone => {
+      zone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        zone.classList.add("drag-over");
+      });
+
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("drag-over");
+      });
+
+      zone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        zone.classList.remove("drag-over");
+        if (!draggedElement) return;
+
+        const isMatch = draggedElement.dataset.match === zone.dataset.zone;
+        if (isMatch) {
+          zone.appendChild(draggedElement);
+          draggedElement.setAttribute("draggable", "false");
+          draggedElement.classList.remove("draggable");
+          draggedElement.classList.add("border-[#d4af37]/70", "bg-[#d4af37]/15");
+          addScore(10, "Cocok! Fungsi indera tepat. +10");
+        } else {
+          showToast("Belum cocok. Coba pikirkan fungsi inderanya.");
+        }
+      });
+    });
+
+    document.querySelectorAll(".puzzle-item").forEach(button => {
+      button.addEventListener("click", () => {
+        if (button.dataset.selected === "true") return;
+        button.dataset.selected = "true";
+        puzzleClicks.push(button.dataset.order);
+        button.classList.add("border-[#00e5ff]/70", "bg-[#00e5ff]/10");
+        button.insertAdjacentHTML("beforeend", `<span class="ml-2 text-[#00e5ff] font-bold">#${puzzleClicks.length}</span>`);
+      });
+    });
+
+    document.getElementById("checkPuzzleBtn").addEventListener("click", () => {
+      if (puzzleClicks.length < 3) {
+        showToast("Klik semua langkah puzzle dulu.");
+        return;
+      }
+
+      const correct = puzzleClicks.join("") === "123";
+      if (correct) {
+        addScore(18, "Puzzle syukur tersusun benar! +18");
+        statusPanel.textContent = "Urutan refleksi tepat: sadar nikmat, gunakan untuk ilmu, lalu bersyukur dalam amal.";
+      } else {
+        showToast("Urutannya belum tepat. Puzzle direset.");
+        puzzleClicks = [];
+        document.querySelectorAll(".puzzle-item").forEach(button => {
+          button.dataset.selected = "false";
+          button.classList.remove("border-[#00e5ff]/70", "bg-[#00e5ff]/10");
+          const marker = button.querySelector("span");
+          if (marker) marker.remove();
+        });
+      }
+    });
+
+    document.querySelectorAll(".wisdom-tile").forEach(tile => {
+      tile.addEventListener("click", () => {
+        if (tile.dataset.wisdom === "true") {
+          tile.classList.add("badge-earned");
+          addScore(17, "Hikmah ditemukan! +17");
+          statusPanel.textContent = "Hikmah: indera dan hati bukan sekadar kemampuan, tetapi jalan menuju syukur.";
+        } else {
+          tile.classList.add("opacity-50");
+          showToast("Itu belum menjadi hikmah utama. Cari lagi!");
+        }
+      });
+    });
+
+    document.getElementById("reflectionForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = document.getElementById("reflectionInput").value.trim();
+      if (text.length < 20) {
+        showToast("Refleksi minimal 20 karakter ya.");
+        return;
+      }
+      addScore(25, "Refleksi tersimpan di hati. +25");
+      statusPanel.textContent = "Refleksi selesai. Semoga ilmu yang didengar, dilihat, dan direnungkan menjadi syukur nyata.";
+    });
+
+    function applyConfig(config) {
+      const backgroundColor = getConfigValue(config, "background_color");
+      const surfaceColor = getConfigValue(config, "surface_color");
+      const textColor = getConfigValue(config, "text_color");
+      const primaryActionColor = getConfigValue(config, "primary_action_color");
+      const secondaryActionColor = getConfigValue(config, "secondary_action_color");
+      const fontFamily = getConfigValue(config, "font_family");
+      const fontSize = Number(getConfigValue(config, "font_size"));
+
+      appShell.style.background = `
+        radial-gradient(circle at 16% 12%, ${secondaryActionColor}2e, transparent 27%),
+        radial-gradient(circle at 88% 16%, ${primaryActionColor}2e, transparent 30%),
+        radial-gradient(circle at 52% 88%, rgba(16,185,129,.18), transparent 30%),
+        linear-gradient(135deg, #031a17 0%, ${backgroundColor} 46%, #092f2a 100%)
+      `;
+      appShell.style.color = textColor;
+      document.body.style.fontFamily = `${fontFamily}, "Plus Jakarta Sans", sans-serif`;
+
+      document.getElementById("mainTitle").textContent = getConfigValue(config, "main_title");
+      document.getElementById("arabicVerse").textContent = getConfigValue(config, "arabic_verse");
+      document.getElementById("translationText").textContent = getConfigValue(config, "translation_text");
+      document.getElementById("arenaTitle").textContent = getConfigValue(config, "arena_title");
+      document.getElementById("arenaSubtitle").textContent = getConfigValue(config, "arena_subtitle");
+      document.getElementById("reflectionQuestion").textContent = getConfigValue(config, "reflection_question");
+      document.getElementById("footerReflection").textContent = getConfigValue(config, "reflection_question");
+
+      document.getElementById("startBtn").textContent = getConfigValue(config, "start_button");
+      document.getElementById("answerNowBtn").textContent = getConfigValue(config, "answer_button");
+      document.getElementById("scoreBtn").textContent = getConfigValue(config, "score_button");
+      document.getElementById("reflectBtn").textContent = getConfigValue(config, "reflection_button");
+
+      document.querySelectorAll(".glass-card").forEach(card => {
+        card.style.borderColor = `${primaryActionColor}45`;
+      });
+
+      document.querySelectorAll(".gold-glow").forEach(el => {
+        el.style.color = primaryActionColor;
+        el.style.textShadow = `0 0 14px ${primaryActionColor}99, 0 0 42px ${primaryActionColor}38`;
+      });
+
+      document.querySelectorAll(".btn-glow").forEach(button => {
+        button.style.fontFamily = `${fontFamily}, "Plus Jakarta Sans", sans-serif`;
+      });
+
+      document.getElementById("startBtn").style.backgroundColor = primaryActionColor;
+      document.getElementById("answerNowBtn").style.backgroundColor = secondaryActionColor;
+      document.getElementById("scoreBtn").style.borderColor = `${surfaceColor}33`;
+      document.getElementById("reflectBtn").style.borderColor = "#10b981";
+      progressBar.style.background = `linear-gradient(90deg, ${secondaryActionColor}, #10b981, ${primaryActionColor})`;
+
+      const textElements = document.querySelectorAll("h1, h2, h3, p, button, label, legend, span, div, textarea");
+      textElements.forEach(el => {
+        el.style.fontFamily = `${fontFamily}, "Plus Jakarta Sans", sans-serif`;
+      });
+
+      document.getElementById("arabicVerse").style.fontFamily = `"Amiri", serif`;
+
+      document.getElementById("mainTitle").style.fontSize = `${fontSize * 2.6}px`;
+      document.getElementById("arabicVerse").style.fontSize = `${fontSize * 2.7}px`;
+      document.getElementById("translationText").style.fontSize = `${fontSize * 1.05}px`;
+      document.getElementById("arenaTitle").style.fontSize = `${fontSize * 2.25}px`;
+      document.getElementById("arenaSubtitle").style.fontSize = `${fontSize}px`;
+      document.getElementById("footerReflection").style.fontSize = `${fontSize * 1.65}px`;
+      document.querySelectorAll("button, label, p, textarea, legend").forEach(el => {
+        if (!["mainTitle", "arabicVerse", "translationText", "arenaTitle", "arenaSubtitle", "footerReflection"].includes(el.id)) {
+          el.style.fontSize = `${fontSize * 0.95}px`;
+        }
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["arabic_verse", config.arabic_verse || defaultConfig.arabic_verse],
+          ["translation_text", config.translation_text || defaultConfig.translation_text],
+          ["arena_title", config.arena_title || defaultConfig.arena_title],
+          ["arena_subtitle", config.arena_subtitle || defaultConfig.arena_subtitle],
+          ["reflection_question", config.reflection_question || defaultConfig.reflection_question],
+          ["start_button", config.start_button || defaultConfig.start_button],
+          ["answer_button", config.answer_button || defaultConfig.answer_button],
+          ["score_button", config.score_button || defaultConfig.score_button],
+          ["reflection_button", config.reflection_button || defaultConfig.reflection_button]
+        ])
+      });
+    } else {
+      applyConfig(defaultConfig);
+    }
+
+    updateProgress();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ff2ac1db7cd3fb6',t:'MTc3OTM1Njk3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
